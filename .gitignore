@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.python/
+.venv/
+python-installer.exe
+.idea/
+__pycache__/
+*.py[cod]
+*.tmp
