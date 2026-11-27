@@ -1,5 +1,7 @@
 # GPT、DeepSeek 与千问协同知识库
 
+当前发布仓库为公开的 `limuyang092-web/limuyang092-web`，发布范围为 Agent 代码和运行说明。知识成果的云端备份需使用私有仓库，按下文配置对应的 Git 远程地址。
+
 在 Python 调度器输入任务。GPT 先规划和分工，DeepSeek 负责推理、计算和编程分析，千问负责中文资料整理、分类和摘要。两位专家并行处理，GPT 汇总并复核后归档到 Obsidian。用 PyCharm 编辑和调试 Python 项目。
 
 ```mermaid
