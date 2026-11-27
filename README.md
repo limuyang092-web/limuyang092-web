@@ -1,8 +1,8 @@
-# GPT、DeepSeek 与千问协同知识库
+# GPT、DeepSeek 与豆包协同知识库
 
 当前发布仓库为公开的 `limuyang092-web/limuyang092-web`，发布范围为 Agent 代码和运行说明。知识成果的云端备份需使用私有仓库，按下文配置对应的 Git 远程地址。
 
-在 Python 调度器输入任务。GPT 先规划和分工，DeepSeek 负责推理、计算和编程分析，千问负责中文资料整理、分类和摘要。两位专家并行处理，GPT 汇总并复核后归档到 Obsidian。用 PyCharm 编辑和调试 Python 项目。
+在 Python 调度器输入任务。GPT 先规划和分工，DeepSeek 负责推理、计算和编程分析，豆包负责中文资料整理、分类和摘要。两位专家并行处理，GPT 汇总并复核后归档到 Obsidian。用 PyCharm 编辑和调试 Python 项目。
 
 ```mermaid
 flowchart TD
@@ -10,7 +10,7 @@ flowchart TD
     I[PyCharm] --- P
     P <--> G[GPT 规划与审核]
     P <--> D[DeepSeek 推理]
-    P <--> Q[千问信息整理]
+    P <--> Q[豆包信息整理]
     P <--> O[Obsidian 知识库]
     O <-->|按篇备份和恢复| V[Git]
     V <-->|push 和 pull| H[GitHub 私有仓库]
@@ -29,18 +29,20 @@ flowchart TD
 
 ## 接通真实模型
 
-在项目根目录的 `.env` 补齐三个密钥。新设备可将 `.env.example` 复制为 `.env`。按账号权限修改模型名。百炼默认是华北 2（北京）按量付费接口，其他地域或计费方案需填写对应的兼容地址。密钥只填本机 `.env`，Git 已忽略该文件。
+在项目根目录的 `.env` 补齐三个密钥。新设备可将 `.env.example` 复制为 `.env`。按账号权限修改模型名。豆包默认使用火山方舟北京地域按量付费接口。先开通所选模型，再把控制台中的 Model ID 或推理接入点 ID（ep- 开头）填入 DOUBAO_MODEL。密钥只填本机 `.env`，Git 已忽略该文件。
 
 - `OPENAI_API_KEY` · [OpenAI API 密钥与快速入门](https://developers.openai.com/api/docs/quickstart)
 - `DEEPSEEK_API_KEY` · [DeepSeek API 平台](https://platform.deepseek.com/api_keys)
-- `DASHSCOPE_API_KEY` · [阿里云百炼 API Key 指南](https://help.aliyun.com/zh/model-studio/get-api-key)
+- `ARK_API_KEY` · [火山方舟密钥管理](https://ark.volcengine.com/region:cn-beijing/apikey)
 
 ```powershell
 .\.venv\Scripts\python.exe agent.py doctor --live
 .\.venv\Scripts\python.exe agent.py run "分析 1 到 100 的求和方法，并整理成对照表" --title "等差数列求和方法"
 ```
 
-任务输入在 Python 终端，模型由 API 调用。每次真实任务请求 GPT 两次、DeepSeek 与千问各一次，费用由三个 API 平台分别结算。`doctor --live` 会分别发送一次简短探测请求。
+任务输入在 Python 终端，模型由 API 调用。每次真实任务请求 GPT 两次、DeepSeek 与豆包各一次，费用由三个 API 平台分别结算。`doctor --live` 会分别发送一次简短探测请求。
+
+豆包接入参数参见[火山方舟 OpenAI 兼容文档](https://docs.volcengine.com/docs/ark/compatible-with-openai-sdk?lang=zh)。默认模型为 `doubao-seed-2-1-pro-260915`，可在 `.env` 中更换为账号已开通的豆包模型。
 
 ## 让 Obsidian 提供长期记忆
 
