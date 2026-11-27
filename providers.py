@@ -3,7 +3,6 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
@@ -11,7 +10,7 @@ class ProviderError(RuntimeError):
     pass
 
 
-KEYS = {'GPT': 'OPENAI_API_KEY', 'DeepSeek': 'DEEPSEEK_API_KEY', '豆包': 'ARK_API_KEY'}
+KEYS = {'GPT': 'OPENAI_API_KEY', 'DeepSeek': 'DEEPSEEK_API_KEY'}
 
 
 def read_settings(project: Path) -> dict[str, str]:
@@ -102,14 +101,9 @@ def make_providers(settings: dict[str, str]) -> dict[str, Provider]:
     missing = [key for key in KEYS.values() if not settings.get(key)]
     if missing:
         raise ValueError(f'请在项目 .env 中配置 {"、".join(missing)}。')
-    doubao = urlsplit(settings.get('DOUBAO_BASE_URL', 'https://ark.cn-beijing.volces.com/api/v3'))
-    if (doubao.scheme != 'https' or doubao.netloc != 'ark.cn-beijing.volces.com'
-            or doubao.query or doubao.fragment or doubao.path.rstrip('/') != '/api/v3'):
-        raise ValueError('DOUBAO_BASE_URL 应填写 https://ark.cn-beijing.volces.com/api/v3。')
     endpoints = {
         'GPT': ('https://api.openai.com/v1/responses', 'OPENAI_MODEL', 'gpt-5-mini'),
         'DeepSeek': ('https://api.deepseek.com/chat/completions', 'DEEPSEEK_MODEL', 'deepseek-flash'),
-        '豆包': (doubao.geturl().rstrip('/') + '/chat/completions', 'DOUBAO_MODEL', 'doubao-seed-2-1-pro-260915'),
     }
     return {
         name: Provider(name, url, settings.get(model_key) or default, settings[KEYS[name]])

@@ -10,7 +10,7 @@ from tempfile import NamedTemporaryFile
 KNOWLEDGE = '02 知识库'
 INDEX = '索引.md'
 LOG = '更新日志.md'
-NOTE_MARKER = 'agent_system: three-model'
+NOTE_MARKER = 'agent_system: dual-agent'
 SOURCE_LIMIT = 32_000
 LIBRARY_FOLDERS = ('01 原始资料', KNOWLEDGE, '维基')
 
@@ -68,6 +68,10 @@ def summary_of(text: str) -> str:
     return 'GPT 审核汇总的协同成果。'
 
 
+def is_agent_note(text: str) -> bool:
+    return bool({NOTE_MARKER, 'agent_system: three-model'} & set(frontmatter(text)))
+
+
 class Vault:
     def __init__(self, root: Path):
         self.root = root.resolve()
@@ -123,7 +127,7 @@ class Vault:
             lock.rmdir()
 
     def save(self, title: str, text: str, *, restore: bool = False) -> Path:
-        if NOTE_MARKER not in frontmatter(text):
+        if not is_agent_note(text):
             raise ValueError('该文件缺少协同成果标记。')
         filename = note_name(title)
         note = self.checked(Path(KNOWLEDGE) / filename)
@@ -141,11 +145,11 @@ class Vault:
                 atomic_write(note, text)
             try:
                 if not any(item in index_text for item in links):
-                    heading = re.search(r'(?m)^## 三模型协同\r?$', index_text)
+                    heading = re.search(r'(?m)^## Agent 协同\r?$', index_text)
                     if heading is None:
-                        index_text = with_entry(index_text, '## 三模型协同')
+                        index_text = with_entry(index_text, '## Agent 协同')
                     entry = f'- {link}：{summary_of(text)}'
-                    heading = re.search(r'(?m)^## 三模型协同\r?$', index_text)
+                    heading = re.search(r'(?m)^## Agent 协同\r?$', index_text)
                     next_heading = re.search(r'(?m)^## ', index_text[heading.end():]) if heading else None
                     if next_heading:
                         start = heading.end() + next_heading.start()
@@ -156,7 +160,7 @@ class Vault:
                     atomic_write(index, index_text)
                 if not any(item in log_text for item in links):
                     action = '恢复' if restore else '归档'
-                    atomic_write(log, with_entry(log_text, f'- {date.today()}｜{action}三模型协同成果 {link}。'))
+                    atomic_write(log, with_entry(log_text, f'- {date.today()}｜{action}Agent 协同成果 {link}。'))
             except OSError as error:
                 raise ValueError(f'成果已保存在 {note}，索引或日志更新失败。请用 repair "{title}" 补齐。') from error
         return note
